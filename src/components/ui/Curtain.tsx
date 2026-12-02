@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { NAV_EVENT, jumpTo } from '@/lib/scroll'
-import { prefersReducedMotion } from '@/lib/stage'
+import { prefersReducedMotion } from '@/game/state/stage'
 
 /* Bo'limlar orasidagi o'tish: beshta yo'lak pastdan ko'tarilib ekranni yopadi,
    sahifa kerakli bo'limga sakraydi, so'ng yo'laklar tepaga chiqib ketadi. */

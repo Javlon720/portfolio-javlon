@@ -1,7 +1,8 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { site as defaults, type SiteConfig } from '@/config/site'
+import { portfolio as defaults } from '@/config/portfolio.config'
+import type { SiteConfig } from '@/types/portfolio'
 
 /* site.ts dagi sozlamalar + brauzerda (localStorage) saqlangan o'zgartirishlar.
    Sozlash paneli shu yerga yozadi, butun sayt shu yerdan o'qiydi. */

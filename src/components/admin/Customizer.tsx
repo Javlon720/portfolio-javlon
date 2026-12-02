@@ -5,12 +5,12 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Copy, RotateCcw, Settings2, Upload, X } from 'lucide-react'
 import { useSite } from '@/lib/store'
 import { HAIR_STYLES } from '@/lib/look'
-import type { Project, SiteConfig } from '@/config/site'
+import type { Project, SiteConfig } from '@/types/portfolio'
 
 /* Jonli sozlash paneli. Faqat development rejimida yoki manzilda `?edit`
    bo'lganda ko'rinadi — oddiy tashrifchilar uni ko'rmaydi.
    O'zgarishlar shu brauzerda (localStorage) saqlanadi; doimiy qilish uchun
-   "Copy config" natijasini src/config/site.ts ga ko'chiring. */
+   "Copy config" natijasini src/config/portfolio.config.ts ga ko'chiring. */
 
 const KIT_PARTS: { key: keyof SiteConfig['kit']; label: string }[] = [
   { key: 'shirt', label: 'Shirt' },

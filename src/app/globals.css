@@ -56,7 +56,6 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-uz);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
 /* Maxsus kursor faqat sichqonchali qurilmalarda */

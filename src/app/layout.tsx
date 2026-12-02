@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Barlow_Condensed, JetBrains_Mono, Manrope } from 'next/font/google'
-import { site } from '@/config/site'
+import { site } from '@/config/portfolio.config'
 import './globals.css'
 
 const barlow = Barlow_Condensed({
@@ -27,7 +27,11 @@ export const viewport: Viewport = { themeColor: '#04070d' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${barlow.variable} ${manrope.variable} ${jet.variable}`}>
+    <html lang="en" className={`${barlow.variable} ${manrope.variable} ${jet.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Sayt o'zi qorong'i — Dark Reader DOM'ni o'zgartirib hydration'ni buzmasin */}
+        <meta name="darkreader-lock" />
+      </head>
       <body>{children}</body>
     </html>
   )

@@ -5,8 +5,8 @@ import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { getLenis, setLenis } from '@/lib/scroll'
-import { prefersReducedMotion } from '@/lib/stage'
-import { useGame } from '@/lib/game'
+import { prefersReducedMotion } from '@/game/state/stage'
+import { useGame } from '@/game/state/store'
 
 gsap.registerPlugin(ScrollTrigger)
 

@@ -34,7 +34,9 @@ export function RevealText({
         <span key={i} className="inline-block overflow-hidden pb-[0.12em] pr-[0.22em] align-bottom" aria-hidden>
           <motion.span
             className="inline-block"
-            variants={{ hidden: { y: '110%', rotate: 4 }, visible: { y: '0%', rotate: 0 } }}
+            // Yashirin holatda shaffof ham bo'ladi: aks holda pastga surilgan yozuvning nuri (text-glow)
+            // qirqilgan qutidan chiqib, o'yin maydoni ustida ko'k chiziq bo'lib ko'rinib qoladi
+            variants={{ hidden: { y: '110%', rotate: 4, opacity: 0 }, visible: { y: '0%', rotate: 0, opacity: 1 } }}
             transition={{ duration: 0.9, ease: EASE }}
           >
             {w}

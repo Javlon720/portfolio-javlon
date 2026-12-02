@@ -1,96 +1,149 @@
 # Stadium Portfolio — o'ynaladigan 3D futbol portfolio
 
-Sayt o'yin bilan ochiladi: kamera stadionga kiradi, chiroqlar yonadi, o'yinchi maydon markazida
-paydo bo'lib to'p bilan yura boshlaydi. Tashrifchi uni boshqarib, darvozabonni aldab gol uradi —
-sekinlashtirilgan kadr, mushaklar, konfetti va "GOAL!" dan keyin stadion portfolioga aylanadi.
-O'ynashni istamaganlar uchun har doim **Skip** tugmasi bor.
+Sayt futbol o'yini bilan ochiladi: kamera stadionga tashqaridan yaqinlashadi, chiroqlar yonadi,
+o'yinchi maydon markazida paydo bo'lib to'p bilan yura boshlaydi. Tashrifchi uni boshqarib gol
+uradi — sekin kadr, mushaklar, takror (replay) — so'ng to'p kameraga uchib keladi va stadion
+portfolioga aylanadi. O'ynashni istamaganlar uchun har doim **Skip** tugmasi bor.
 
 **Stack:** Next.js 15 · React 19 · TypeScript · Tailwind CSS 4 · Three.js · React Three Fiber ·
-Drei · Rapier (fizika) · Zustand (o'yin holati) · GSAP ScrollTrigger · Framer Motion · Lenis
-
-## Boshqaruv
-
-| | Klaviatura / sichqoncha | Telefon |
-| --- | --- | --- |
-| Harakat | `W` `A` `S` `D` yoki strelkalar | chap joystik |
-| Tezlanish | `Shift` | joystikni chetigacha surish |
-| Zarba | `Space` — ushlab turing (kuch), qo'yib yuboring | **Kick** tugmasi |
-| Kamera | sichqoncha bilan sudrash (`A`/`D` ham buradi) | ekranni sudrash |
-
-Zarba o'yinchi qarab turgan tomonga ketadi. Darvozabon burchaklarga yetolmaydi, har bir
-muvaffaqiyatsiz urinishdan keyin esa biroz sekinlashadi.
-
-O'yinni butunlay o'chirish: `site.ts` da `game.enabled: false` — sayt to'g'ridan-to'g'ri
-portfolio bilan ochiladi. `prefers-reduced-motion` yoqilgan qurilmalarda ham shunday bo'ladi.
+Drei · Rapier (fizika) · Zustand · GSAP ScrollTrigger · Framer Motion · Lenis · Web Audio API ·
+postprocessing · Vitest
 
 ## Ishga tushirish
 
 ```bash
 pnpm install
-pnpm dev      # http://localhost:3000
-pnpm build    # production build
+pnpm dev            # ishlab chiqish: http://localhost:3000
+pnpm build          # production build
+pnpm start          # FAQAT `pnpm build` dan keyin ishlaydi
+pnpm test           # unit va fizika testlari (Vitest)
+pnpm typecheck
 ```
+
+`pnpm start` "Could not find a production build" desa — avval `pnpm build` ni ishga tushiring.
+
+## Boshqaruv
+
+| | Klaviatura / sichqoncha | Telefon |
+| --- | --- | --- |
+| Harakat | `W` `A` `S` `D` yoki strelkalar | chap joystik (yarmigacha — yurish) |
+| Sprint | `Shift` | **Sprint** tugmasi |
+| Zarba | `Space` — ushlab turing, qo'yib yuboring. Belgidan o'tsa — kuchli zarba | **Shoot** |
+| Chip (darvozabon ustidan) | `E` | **Chip** |
+| Lob (baland yoy) | `Q` | **Lob** |
+| Kurl (burama zarba) | zarba paytida `A` / `D` | joystikni yonga |
+| Kamera | sichqoncha bilan sudrash (`A`/`D` ham buradi) | ekranni sudrash |
+
+Zarba o'yinchi qarab turgan tomonga ketadi; yerdagi chiziq va darvozadagi halqa taxminiy nishonni
+ko'rsatadi. Gol urish yo'llari: burchakka zarba, darvozabon oldinga chiqqanda chip, yoki uni aylanib
+o'tish. Markazga zarbalarni darvozabon oladi.
 
 ## Sozlash
 
-Hamma narsa bitta faylda: [`src/config/site.ts`](src/config/site.ts)
-
-| Nima | Qayerda |
+| Fayl | Nima |
 | --- | --- |
-| Ism, forma yozuvi, raqam, reyting, pozitsiya | `player` |
-| Mini-o'yinni yoqish/o'chirish | `game` |
-| Yuz rasmi, 3D model, teri/soch rangi, soch uslubi | `avatar` |
-| Forma ranglari | `kit` |
-| Hero matni | `hero` |
-| Karyera — ishlagan joylar | `career` |
-| Ko'nikmalar (FIFA karta) | `skills`, `stack` |
-| Loyihalar | `projects` |
-| Kuboklar xonasi | `trophies` |
-| GitHub, LinkedIn, Email, Telegram | `socials` |
+| [`src/config/portfolio.config.ts`](src/config/portfolio.config.ts) | ism, forma, raqam, reyting, avatar, biografiya, ko'nikmalar, loyihalar, karyera, aloqa, havolalar |
+| [`src/config/game.config.ts`](src/config/game.config.ts) | harakat tezliklari, zarba kuchi va burchaklari, to'p fizikasi, darvozabon reaksiyasi, kamera, sifat darajalari, ovoz |
 
-### Jonli sozlash paneli
+`/?edit` — jonli sozlash paneli (dev rejimida doim ko'rinadi). `/?debug` — o'yin holati konsolda
+`window.__game` orqali ko'rinadi.
 
-Saytni `/?edit` bilan oching (dev rejimida doim ko'rinadi) — o'ng pastdagi tugma panelni ochadi.
-Ism, raqam, rasm, ko'nikmalar, havolalar va loyihalarni o'sha yerda o'zgartirib, natijani darhol
-3D sahnada ko'rasiz. O'zgarishlar faqat shu brauzerda saqlanadi; doimiy qilish uchun
-**Copy config** ni bosib, qiymatlarni `site.ts` ga ko'chiring.
+### Ovoz fayllari
+
+Loyihada audio fayllar yo'q: hushtak, stadion shovqini, gol va fon musiqasi hozircha Web Audio'da
+sintez qilingan zaxira ovozlardir. O'zingizda huquqi bor fayllarni `public/audio/` ga qo'yib,
+`game.config.ts → audio.sources` da yo'lini yozing:
+
+```ts
+sources: {
+  music: '/audio/music.mp3',
+  whistle: '/audio/whistle.mp3',
+  ambience: ['/audio/crowd-a.mp3', '/audio/crowd-b.mp3'], // krossfeyd bilan aylanadi
+  goal: '/audio/goal.mp3',
+},
+ambienceOffsets: [15, 0], // har bir segment qaysi soniyadan boshlanadi
+```
+
+**Fon musiqasi YouTube'dan.** Portfolio qo'shiqlari `src/config/audio.sources.ts` dagi `playlist`
+ro'yxatida turadi (YouTube linki yoki video ID). Ular YouTube pleeri orqali fonda ijro etiladi:
+audio yuklab olinmaydi, sahifada pleer ko'rinmaydi. Musiqa o'yin tugab portfolio ochilganda
+boshlanadi, skrollda qayta boshlanmaydi, yangi o'yinda to'xtaydi va ovoz sozlamalariga bo'ysunadi;
+qo'shiq tugasa, ro'yxatdagi keyingisiga o'tadi. Ro'yxat bo'sh bo'lsa (`[]`) `music` fayli yoki
+sintez zaxirasi ishlatiladi. Pleer yuklanmasa ham zaxiraga o'tadi.
 
 ### Yuzingizni qo'yish
 
-1. Old tomondan tushgan, yuz markazda bo'lgan rasmni `public/me.jpg` qilib saqlang.
-2. `site.ts` da `avatar.photo: '/me.jpg'` deb yozing.
-3. Kerak bo'lsa `faceZoom` va `faceOffsetY` bilan moslang (panelda slayderlar bor).
+1. Old tomondan tushgan rasmni `public/me.jpg` qilib saqlang.
+2. `portfolio.config.ts` da `avatar.photo: '/me.jpg'` deb yozing (`faceZoom`, `faceOffsetY` bilan moslang).
 
-Rasm o'yinchi boshining old qismiga yotqiziladi, teri rangi rasmdan olinib qo'l-oyoqlarga ham
-qo'llanadi. Bu **stilizatsiya qilingan** avatar — rasmdan haqiqiy 3D yuz geometriyasi
-yasalmaydi. To'liq o'xshash 3D bosh kerak bo'lsa, avatar-generator xizmatida (rasmdan `.glb`
-eksport qiladigan) model yasab, `public/avatar.glb` ga qo'ying va `avatar.modelUrl: '/avatar.glb'`
-deb yozing — protsedura o'yinchi o'rniga o'sha model yuklanadi.
+Rasm o'yinchi boshining old qismiga tekstura sifatida yotqiziladi va teri rangi undan olinadi. Bu
+**stilizatsiya qilingan** avatar — rasmdan haqiqiy 3D yuz geometriyasi yasalmaydi. To'liq o'xshash
+model kerak bo'lsa, tayyor `.glb` faylni `public/avatar.glb` ga qo'yib `avatar.modelUrl` ni yozing;
+faylda animatsiya kliplari bo'lsa, nomlarini `avatar.modelClips` da ko'rsating.
 
-## Tuzilma
+## Arxitektura
+
+Mantiq, fizika va ko'rinish ajratilgan. Sof mantiq modullari React yoki three.js'ni import
+qilmaydi — shuning uchun testlarda brauzersiz ishlaydi.
 
 ```
 src/
-  config/site.ts          ← barcha kontent va sozlamalar
-  lib/
-    game.ts               o'yin holati (Zustand) + har kadrlik qiymatlar
-    stage.ts              kirish sahnasi (chiroqlar, kamera, skaner)
-    audio.ts              sintez qilingan ovozlar (zarba, hushtak, olomon)
-    textures.ts           canvas'da chiziladigan teksturalar
+  config/        portfolio.config.ts, game.config.ts
+  types/         portfolio.ts, game.ts
+  game/
+    state/       store.ts (Zustand: bosqich, hisob) · runtime.ts (har kadrlik holat) · stage.ts (kirish)
+    physics/     ballistics.ts (qarshilik, Magnus, bashorat) · world.ts (kollayderlar ta'rifi)
+                 TimeScale.tsx (sekin kadr) · SpecColliders.tsx
+    ball/        shots.ts (zarba turlari) · dribble.ts · ballSystem.ts · Ball.tsx
+    player/      movement.ts (tezlanish, inersiya) · ik.ts (oyoq IK) · playerSystem.ts
+                 Player.tsx · Footballer.tsx · ModelAvatar.tsx
+    goalkeeper/  ai.ts (holat mashinasi) · keeperSystem.ts · Goalkeeper.tsx
+    animations/  pose.ts (protsedura animatsiya mikseri)
+    audio/       AudioManager.ts · states.ts (holat mashinasi) · synth.ts · settings.ts · AudioBridge.tsx
+    camera/      CameraRig.tsx
+    stadium/     Stadium.tsx · Crowd.tsx (instansli) · Scoreboard.tsx · Goal.tsx (to'r)
+    effects/     Lights · AimGuide (raycast) · Celebration · TransitionBall · PostFX
+    controls/    GameInput.tsx · TouchControls.tsx
+    replay/      recorder.ts
+    components/  GameCanvas · GameWorld · MatchDirector (o'yin oqimi) · Hud · GoalOverlay
   components/
-    three/                Stadium, Game (fizika, to'p, darvozabon, gol), Footballer, CameraRig
-    game/                 Hud, GameInput, GoalOverlay
-    sections/             Hero, Skills (profil), Projects, Career, Trophies, Contact
-    ui/                   Loader, Cursor, Curtain, Navbar, Magnetic, TiltCard, Reveal
-    admin/Customizer.tsx  jonli sozlash paneli
+    portfolio/   Hero · Profile · Skills · Projects · Career · Trophies · Contact
+    navigation/  Navbar
+    ui/          Loader · AudioControls · TechIcon · Cursor · Curtain · Magnetic · TiltCard · Reveal
+    admin/       Customizer
 ```
+
+**Bosqichlar:** `loading → intro → walk → play → goal → replay → transition → portfolio`
+
+**Fizika qadami:** Rapier 1/60 s belgilangan qadamda ishlaydi, render kadrlar orasida
+interpolyatsiya qilinadi. Barcha o'yin mantig'i (`MatchDirector`) shu qadamda chaqiriladi:
+o'yinchi → to'p nazorati va zarba → darvozabon AI → to'p kuchlari → qoidalar (gol / to'p chiqdi).
+
+**Gol** ikki shart bilan tasdiqlanadi: to'p darvoza ichidagi sensor bilan kesishadi (Rapier
+hodisasi) va markazi chiziqni to'liq kesib o'tgan bo'ladi.
+
+**Darvozabon** kelajakni bilmaydi: faqat to'pning hozirgi joyi va tezligini (kichik xato bilan)
+ko'radi, reaksiya vaqtidan keyin qaror qiladi va jismoniy tezlik chegarasida harakatlanadi.
+
+## Testlar
+
+`pnpm test` — 62 ta test:
+
+- to'p aerodinamikasi, trayektoriya bashorati;
+- zarba turlari (past, kuchli, chip, lob, kurl);
+- **haqiqiy Rapier dvigatelida**: yerdan sakrash, ustun va to'singa urilish, to'r, gol sensori,
+  chipning to'siq ustidan oshishi;
+- o'yinchi harakati (tezlanish, to'xtash masofasi, burilish inersiyasi, to'qnashuvlar), oyoq IK;
+- dribling (yugurish, sprint, burilish, sekinlashish);
+- darvozabon AI (zarbani tanish, reaksiya vaqti, teleportatsiya yo'qligi, tiklanish);
+- ovoz holat mashinasi, replay buferi.
 
 ## Performance
 
-- 3D sahnalar alohida chunk bo'lib, faqat brauzerda yuklanadi; tunnel sahnasi — bo'limga
-  yaqinlashgandagina.
-- Tashqi model/tekstura yo'q: stadion, forma va maydon canvas'da protsedura usulida chiziladi.
-- Bitta kichik soya xaritasi (o'yinchiga ergashadi), instancing, adaptiv DPR.
-- three.js va Rapier (WASM) asosiy bundle'ga kirmaydi — sahna bilan birga alohida yuklanadi.
+- three.js, Rapier (WASM) va post-processing asosiy bundle'ga kirmaydi.
+- Tashqi model/tekstura yo'q — hammasi protsedura usulida chiziladi.
+- Tomoshabinlar bitta draw call (InstancedMesh, animatsiya vertex shaderda).
+- Ikki sifat darajasi: `high` (bloom, projektorlar, 9000 tomoshabin) va `low` (telefon va kuchsiz
+  qurilmalar; kadr tezligi pasaysa avtomatik o'tadi).
 - Ekrandan chiqqan canvas render va fizikani to'xtatadi.
-- `prefers-reduced-motion` yoqilgan bo'lsa animatsiyalar o'chiriladi.
+- `prefers-reduced-motion` yoqilgan bo'lsa o'yin o'tkazib yuboriladi.
